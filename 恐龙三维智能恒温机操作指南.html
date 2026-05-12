@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>恐龙三维智能恒温机 · 用户操控指南</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&family=Orbitron:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #050a14;
+    --bg-card: rgba(12, 24, 48, 0.6);
+    --bg-card-hover: rgba(18, 36, 68, 0.75);
+    --accent-cyan: #00d4ff;
+    --accent-blue: #3a7bd5;
+    --accent-teal: #00b4a6;
+    --accent-warm: #ff6b6b;
+    --accent-orange: #ff9f43;
+    --accent-green: #2ed573;
+    --accent-purple: #a55eea;
+    --text-primary: #e8edf5;
+    --text-secondary: #8a9bbd;
+    --text-muted: #4a5a7a;
+    --border-subtle: rgba(0, 212, 255, 0.12);
+    --glow-cyan: rgba(0, 212, 255, 0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    line-height: 1.7;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 800px 600px at 15% 20%, rgba(0, 212, 255, 0.06) 0%, transparent 70%),
+      radial-gradient(ellipse 600px 800px at 85% 60%, rgba(58, 123, 213, 0.05) 0%, transparent 70%),
+      radial-gradient(ellipse 400px 400px at 50% 90%, rgba(0, 180, 166, 0.04) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .particle {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: var(--accent-cyan);
+    border-radius: 50%;
+    opacity: 0;
+    animation: floatParticle 8s infinite;
+  }
+  .particle:nth-child(1) { left: 10%; top: 20%; animation-delay: 0s; animation-duration: 10s; }
+  .particle:nth-child(2) { left: 25%; top: 50%; animation-delay: 1.5s; animation-duration: 8s; }
+  .particle:nth-child(3) { left: 55%; top: 30%; animation-delay: 3s; animation-duration: 12s; }
+  .particle:nth-child(4) { left: 75%; top: 70%; animation-delay: 4.5s; animation-duration: 9s; }
+  .particle:nth-child(5) { left: 90%; top: 15%; animation-delay: 2s; animation-duration: 11s; }
+  .particle:nth-child(6) { left: 40%; top: 80%; animation-delay: 5s; animation-duration: 7s; }
+
+  @keyframes floatParticle {
+    0%, 100% { opacity: 0; transform: translateY(0) scale(1); }
+    20% { opacity: 0.6; }
+    80% { opacity: 0.3; }
+    100% { transform: translateY(-120px) scale(0.5); }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    text-align: center;
+    padding: 80px 0 60px;
+    position: relative;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+  }
+
+  /* ── BRAND LOGO ── */
+  .brand-logo {
+    margin: 0 auto 32px;
+    animation: breathe 4s ease-in-out infinite;
+    display: inline-block;
+  }
+  .brand-logo .brand-cn {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 0.35em;
+    background: linear-gradient(135deg, #00d4ff 0%, #3a7bd5 40%, #00b4a6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 12px rgba(0, 212, 255, 0.25));
+    display: block;
+    margin-bottom: 4px;
+  }
+  .brand-logo .brand-en {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.45em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    display: block;
+  }
+  .brand-logo .brand-line {
+    width: 40px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+    margin: 10px auto 0;
+    display: block;
+  }
+
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); opacity: 0.9; }
+    50% { transform: scale(1.03); opacity: 1; }
+  }
+
+  .hero h1 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 2.8rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-cyan) 50%, var(--text-primary) 100%);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 4s ease-in-out infinite;
+    margin-bottom: 16px;
+  }
+  @keyframes shimmer {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  .hero .subtitle {
+    font-size: 1.05rem;
+    color: var(--text-secondary);
+    font-weight: 300;
+    letter-spacing: 0.3em;
+  }
+
+  /* ── NAV PILLS ── */
+  .nav-bar {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 32px 0 48px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: linear-gradient(to bottom, var(--bg-deep) 60%, transparent);
+    padding-top: 16px;
+    padding-bottom: 32px;
+  }
+  .nav-pill {
+    padding: 8px 20px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 100px;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: all 0.3s ease;
+    background: rgba(5, 10, 20, 0.6);
+    backdrop-filter: blur(10px);
+    letter-spacing: 0.05em;
+  }
+  .nav-pill:hover {
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+    box-shadow: 0 0 20px var(--glow-cyan);
+    background: rgba(0, 212, 255, 0.06);
+  }
+
+  /* ── SECTION ── */
+  .section {
+    margin-bottom: 64px;
+    opacity: 0;
+    transform: translateY(30px);
+    animation: revealUp 0.7s ease forwards;
+  }
+  .section:nth-child(1) { animation-delay: 0.1s; }
+  .section:nth-child(2) { animation-delay: 0.15s; }
+  .section:nth-child(3) { animation-delay: 0.2s; }
+  .section:nth-child(4) { animation-delay: 0.25s; }
+  .section:nth-child(5) { animation-delay: 0.3s; }
+  .section:nth-child(6) { animation-delay: 0.35s; }
+
+  @keyframes revealUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .section-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+  }
+  .section-header h2 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.55rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+  .section-header .section-num {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  /* ── CARDS GRID ── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .cards-grid.two-col {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cards-grid.three-col {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 24px;
+    transition: all 0.35s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  .card:hover {
+    background: var(--bg-card-hover);
+    border-color: rgba(0, 212, 255, 0.25);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3);
+  }
+  .card:hover::before { opacity: 1; }
+
+  .card-label {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+    letter-spacing: 0.03em;
+  }
+  .card-desc {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.8;
+    font-weight: 300;
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .dot-cyan { background: var(--accent-cyan); box-shadow: 0 0 8px rgba(0, 212, 255, 0.4); }
+  .dot-blue { background: var(--accent-blue); box-shadow: 0 0 8px rgba(58, 123, 213, 0.4); }
+  .dot-teal { background: var(--accent-teal); box-shadow: 0 0 8px rgba(0, 180, 166, 0.4); }
+  .dot-warm { background: var(--accent-warm); box-shadow: 0 0 8px rgba(255, 107, 107, 0.4); }
+  .dot-orange { background: var(--accent-orange); box-shadow: 0 0 8px rgba(255, 159, 67, 0.4); }
+  .dot-green { background: var(--accent-green); box-shadow: 0 0 8px rgba(46, 213, 115, 0.4); }
+  .dot-purple { background: var(--accent-purple); box-shadow: 0 0 8px rgba(165, 94, 234, 0.4); }
+
+  .icon-bg-cyan { background: rgba(0, 212, 255, 0.1); color: var(--accent-cyan); }
+  .icon-bg-blue { background: rgba(58, 123, 213, 0.1); color: var(--accent-blue); }
+  .icon-bg-teal { background: rgba(0, 180, 166, 0.1); color: var(--accent-teal); }
+  .icon-bg-warm { background: rgba(255, 107, 107, 0.1); color: var(--accent-warm); }
+  .icon-bg-orange { background: rgba(255, 159, 67, 0.1); color: var(--accent-orange); }
+  .icon-bg-green { background: rgba(46, 213, 115, 0.1); color: var(--accent-green); }
+
+  /* ── OPTION TAGS ── */
+  .option-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .opt-tag {
+    padding: 4px 14px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 400;
+    border: 1px solid;
+    letter-spacing: 0.03em;
+  }
+  .opt-cyan { border-color: rgba(0, 212, 255, 0.25); color: var(--accent-cyan); background: rgba(0, 212, 255, 0.06); }
+  .opt-blue { border-color: rgba(58, 123, 213, 0.25); color: var(--accent-blue); background: rgba(58, 123, 213, 0.06); }
+  .opt-teal { border-color: rgba(0, 180, 166, 0.25); color: var(--accent-teal); background: rgba(0, 180, 166, 0.06); }
+  .opt-green { border-color: rgba(46, 213, 115, 0.25); color: var(--accent-green); background: rgba(46, 213, 115, 0.06); }
+  .opt-orange { border-color: rgba(255, 159, 67, 0.25); color: var(--accent-orange); background: rgba(255, 159, 67, 0.06); }
+  .opt-purple { border-color: rgba(165, 94, 234, 0.25); color: var(--accent-purple); background: rgba(165, 94, 234, 0.06); }
+
+  /* ── MODE BOXES ── */
+  .mode-box {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-top: 10px;
+    border-left: 3px solid;
+  }
+  .mode-box-cyan { border-color: var(--accent-cyan); }
+  .mode-box-teal { border-color: var(--accent-teal); }
+  .mode-box-blue { border-color: var(--accent-blue); }
+  .mode-box-orange { border-color: var(--accent-orange); }
+  .mode-box-warm { border-color: var(--accent-warm); }
+
+  .mode-box .mode-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 4px;
+  }
+  .mode-box .mode-desc {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    font-weight: 300;
+    line-height: 1.7;
+  }
+
+  /* ── ALARM TABLE ── */
+  .alarm-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .alarm-panel-header {
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border-subtle);
+    font-weight: 600;
+    font-size: 1rem;
+    letter-spacing: 0.05em;
+  }
+  .alarm-rows {
+    padding: 8px;
+  }
+  .alarm-row {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    transition: background 0.2s;
+  }
+  .alarm-row:hover {
+    background: rgba(0, 212, 255, 0.03);
+  }
+  .alarm-row:not(:last-child) {
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+  }
+  .alarm-sensor {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    padding-top: 2px;
+  }
+  .alarm-detail {
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    line-height: 1.8;
+    font-weight: 300;
+  }
+  .alarm-detail strong {
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+  .highlight-red { color: var(--accent-warm); }
+  .highlight-orange { color: var(--accent-orange); }
+  .highlight-cyan { color: var(--accent-cyan); }
+
+  /* ── CONTACT SECTION ── */
+  .contact-section {
+    margin-top: 20px;
+    padding: 40px 0 0;
+  }
+  .contact-card {
+    background: linear-gradient(135deg, rgba(0, 212, 255, 0.06) 0%, rgba(58, 123, 213, 0.06) 50%, rgba(0, 180, 166, 0.04) 100%);
+    border: 1px solid rgba(0, 212, 255, 0.18);
+    border-radius: 20px;
+    padding: 48px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .contact-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-cyan), var(--accent-blue), var(--accent-teal), transparent);
+  }
+  .contact-card::after {
+    content: '';
+    position: absolute;
+    top: -100px;
+    right: -100px;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 212, 255, 0.04) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .contact-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+  }
+  .contact-subtitle {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    margin-bottom: 32px;
+  }
+  .contact-methods {
+    display: flex;
+    justify-content: center;
+    gap: 48px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+  }
+  .contact-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    min-width: 180px;
+  }
+  .contact-icon-wrap {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: transform 0.3s ease;
+  }
+  .contact-item:hover .contact-icon-wrap {
+    transform: scale(1.08);
+  }
+  .contact-icon-qq {
+    background: rgba(0, 212, 255, 0.12);
+    border: 1px solid rgba(0, 212, 255, 0.2);
+  }
+  .contact-icon-wx {
+    background: rgba(46, 213, 115, 0.12);
+    border: 1px solid rgba(46, 213, 115, 0.2);
+  }
+  .contact-icon-wrap svg {
+    width: 28px;
+    height: 28px;
+  }
+  .contact-label {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .contact-value {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--text-primary);
+    transition: color 0.3s ease;
+  }
+  .contact-item:hover .contact-value-qq { color: var(--accent-cyan); }
+  .contact-item:hover .contact-value-wx { color: var(--accent-green); }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center;
+    padding: 40px 0 24px;
+    margin-top: 20px;
+  }
+  .footer p {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    letter-spacing: 0.15em;
+    line-height: 2;
+  }
+  .footer .footer-brand {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    letter-spacing: 0.2em;
+    margin-bottom: 8px;
+  }
+  .footer-divider {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+    margin: 16px auto;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .hero h1 { font-size: 1.7rem; }
+    .brand-logo .brand-cn { font-size: 1.2rem; }
+    .brand-logo .brand-en { font-size: 0.6rem; }
+    .cards-grid.two-col,
+    .cards-grid.three-col { grid-template-columns: 1fr; }
+    .alarm-row { grid-template-columns: 1fr; gap: 4px; }
+    .nav-bar { gap: 6px; }
+    .nav-pill { font-size: 0.72rem; padding: 6px 14px; }
+    .container { padding: 20px 16px 60px; }
+    .hero { padding: 50px 0 40px; }
+    .contact-card { padding: 36px 24px; }
+    .contact-methods { gap: 32px; }
+    .contact-value { font-size: 1.05rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="particles">
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+</div>
+
+<div class="container">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="brand-logo">
+      <span class="brand-cn">恐龙三维</span>
+      <span class="brand-en">Dinosaur 3D</span>
+      <span class="brand-line"></span>
+    </div>
+    <h1>智能恒温机</h1>
+    <p class="subtitle">用 户 操 控 指 南</p>
+  </div>
+
+  <!-- NAV -->
+  <nav class="nav-bar">
+    <a href="#basic" class="nav-pill">基础设置</a>
+    <a href="#core" class="nav-pill">核心设置</a>
+    <a href="#thermo" class="nav-pill">温度计设置</a>
+    <a href="#alarm" class="nav-pill">告警设置</a>
+    <a href="#about" class="nav-pill">关于系统</a>
+  </nav>
+
+  <!-- ═══════════════ 基础设置 ═══════════════ -->
+  <div class="section" id="basic">
+    <div class="section-header">
+      <div class="section-icon icon-bg-cyan">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+      </div>
+      <div>
+        <p class="section-num">Part 01</p>
+        <h2>基础设置</h2>
+      </div>
+    </div>
+
+    <div class="cards-grid two-col">
+      <div class="card">
+        <div class="card-label"><span class="dot dot-cyan"></span>温度目标</div>
+        <div class="card-title">目标温度</div>
+        <div class="card-desc">
+          拖动温度调节条，设定您期望的水体目标温度。设备将围绕这一温度进行精准调控。
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label"><span class="dot dot-teal"></span>显示单位</div>
+        <div class="card-title">温度单位</div>
+        <div class="card-desc">
+          根据您的使用习惯，选择温度的显示方式。
+        </div>
+        <div class="option-row">
+          <span class="opt-tag opt-teal">摄氏度 °C</span>
+          <span class="opt-tag opt-teal">华氏度 °F</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label"><span class="dot dot-blue"></span>风扇功率</div>
+        <div class="card-title">运行模式</div>
+        <div class="card-desc">
+          根据您的场景需求，选择散热风扇的运转强度。
+        </div>
+        <div class="mode-box mode-box-cyan" style="margin-top:12px">
+          <div class="mode-name">性能模式</div>
+          <div class="mode-desc">风扇全速运行，散热效率最大化，适合对降温速度要求高的场景。</div>
+        </div>
+        <div class="mode-box mode-box-teal" style="margin-top:8px">
+          <div class="mode-name">静音模式</div>
+          <div class="mode-desc">风扇以半速运行，运行噪音更低，适合安静环境使用。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label"><span class="dot dot-green"></span>便捷功能</div>
+        <div class="card-title">开机自启 & 过滤模式</div>
+        <div class="card-desc">
+          <strong>上电自启</strong>：开启后，设备通电即自动运行，无需手动开机。<br><br>
+          <strong>过滤模式</strong>：控制水泵的运行逻辑。
+        </div>
+        <div class="mode-box mode-box-cyan" style="margin-top:12px">
+          <div class="mode-name">过滤常开</div>
+          <div class="mode-desc">水泵持续运转，保持水体持续循环。在智能恒温（PID）模式下默认为常开。</div>
+        </div>
+        <div class="mode-box mode-box-teal" style="margin-top:8px">
+          <div class="mode-name">过滤跟随</div>
+          <div class="mode-desc">水泵随制温核心自动启停，节能省电。</div>
+        </div>
+      </div>
+
+      <div class="card" style="grid-column: 1 / -1;">
+        <div class="card-label"><span class="dot dot-purple"></span>屏幕管理</div>
+        <div class="card-title">息屏设置</div>
+        <div class="card-desc">为节省能耗、延长屏幕寿命，可设定自动熄屏时间。</div>
+        <div class="option-row" style="margin-top:10px">
+          <span class="opt-tag opt-purple">屏幕常亮</span>
+          <span class="opt-tag opt-purple">15 秒息屏</span>
+          <span class="opt-tag opt-purple">30 秒息屏</span>
+          <span class="opt-tag opt-purple">60 秒息屏</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ 核心设置 ═══════════════ -->
+  <div class="section" id="core">
+    <div class="section-header">
+      <div class="section-icon icon-bg-blue">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/></svg>
+      </div>
+      <div>
+        <p class="section-num">Part 02</p>
+        <h2>核心设置</h2>
+      </div>
+    </div>
+
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-label"><span class="dot dot-blue"></span>工作模式</div>
+        <div class="card-title">选择制温方向</div>
+        <div class="card-desc">决定设备以何种方式调节水温，适应不同季节和环境需求。</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:14px;">
+          <div class="mode-box mode-box-cyan">
+            <div class="mode-name">智能切换</div>
+            <div class="mode-desc">设备根据设定温度与实际水温自动判断是制冷还是制热（默认模式）。</div>
+          </div>
+          <div class="mode-box mode-box-teal">
+            <div class="mode-name">仅制冷</div>
+            <div class="mode-desc">设备只执行降温操作，适合夏季或热带环境使用。</div>
+          </div>
+          <div class="mode-box mode-box-orange">
+            <div class="mode-name">仅制热</div>
+            <div class="mode-desc">设备只执行加热操作，适合冬季或寒冷环境使用。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label"><span class="dot dot-teal"></span>温控策略</div>
+        <div class="card-title">温度控制方式</div>
+        <div class="card-desc">选择温度控制的底层逻辑，决定设备如何维持目标温度。</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;">
+          <div class="mode-box mode-box-cyan">
+            <div class="mode-name">智能恒温（PID）</div>
+            <div class="mode-desc">采用 PID 算法精确控温，温度波动极小，适合对水温精度要求高的场景。使用前建议完成 PID 参数整定。</div>
+          </div>
+          <div class="mode-box mode-box-teal">
+            <div class="mode-name">自动启停</div>
+            <div class="mode-desc">当温度偏离设定值超过回差范围时启动设备，回到范围内则停止。简单可靠，默认使用此模式。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label"><span class="dot dot-orange"></span>PID 参数调节 <span style="font-size:0.7rem; color:var(--text-muted); font-weight:300;">(仅限智能恒温模式)</span></div>
+        <div class="card-title">精细化温控参数</div>
+        <div class="card-desc">
+          PID 是一种经典的过程控制算法，三个参数分别控制不同的响应特性：
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:14px;">
+          <div class="mode-box mode-box-cyan">
+            <div class="mode-name">P · 比例</div>
+            <div class="mode-desc">对当前温差的响应强度。数值越大，对温差的反应越迅速。</div>
+          </div>
+          <div class="mode-box mode-box-teal">
+            <div class="mode-name">I · 积分</div>
+            <div class="mode-desc">消除长时间存在的微小偏差。帮助温度最终精准达到目标值。</div>
+          </div>
+          <div class="mode-box mode-box-orange">
+            <div class="mode-name">D · 微分</div>
+            <div class="mode-desc">预判温度变化趋势，抑制温度过冲与振荡，让调控更平稳。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label"><span class="dot dot-green"></span>回差设置 <span style="font-size:0.7rem; color:var(--text-muted); font-weight:300;">(仅限自动启停模式)</span></div>
+        <div class="card-title">温度回差范围</div>
+        <div class="card-desc">
+          回差值定义了一个"可接受温度区间"。当水温偏离目标值超过这个范围时，设备才会启动；回到范围内则自动停止。<br><br>
+          <strong>例如</strong>：目标温度 25°C，回差 2°C，则设备在水温 ≥ 27°C 时启动制冷，降至 ≤ 25°C 时停止。回差值越小，温度越稳定，但启停越频繁。<strong>默认值为 2°C</strong>。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ 温度计设置 ═══════════════ -->
+  <div class="section" id="thermo">
+    <div class="section-header">
+      <div class="section-icon icon-bg-teal">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 14.76V3.5a2.5 2.5 0 00-5 0v11.26a4.5 4.5 0 105 0z"/></svg>
+      </div>
+      <div>
+        <p class="section-num">Part 03</p>
+        <h2>温度计设置</h2>
+      </div>
+    </div>
+
+    <div class="cards-grid two-col">
+      <div class="card">
+        <div class="card-label"><span class="dot dot-teal"></span>传感器匹配</div>
+        <div class="card-title">热敏电阻型号</div>
+        <div class="card-desc">
+          选择与您的温度探头匹配的热敏电阻型号，以确保温度测量准确无误。请根据探头上的标识或产品说明书选择对应型号。
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label"><span class="dot dot-cyan"></span>精度校准</div>
+        <div class="card-title">T1 传感器校准</div>
+        <div class="card-desc">
+          如果您发现 T1（水温监测端）显示的温度与实际温度存在偏差，可通过校准进度条进行微调补偿，使读数更加精准。<br><br>
+          <em style="color:var(--text-muted); font-size:0.8rem;">建议使用标准温度计作为参照进行校准。</em>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ 告警设置 ═══════════════ -->
+  <div class="section" id="alarm">
+    <div class="section-header">
+      <div class="section-icon icon-bg-warm">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+      <div>
+        <p class="section-num">Part 04</p>
+        <h2>告警设置</h2>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-label"><span class="dot dot-warm"></span>告警方式</div>
+      <div class="card-title">提示方式选择</div>
+      <div class="card-desc">当设备检测到异常时，选择您希望的提醒方式。</div>
+      <div class="option-row" style="margin-top:10px">
+        <span class="opt-tag opt-orange">声光告警（默认）</span>
+        <span class="opt-tag opt-orange">关闭告警</span>
+      </div>
+    </div>
+
+    <div class="alarm-panel">
+      <div class="alarm-panel-header">
+        <span style="color:var(--accent-cyan)">❄</span> 制冷模式告警阈值
+      </div>
+      <div class="alarm-rows">
+        <div class="alarm-row">
+          <div class="alarm-sensor highlight-cyan">T1 监测端</div>
+          <div class="alarm-detail">
+            <strong>超温告警</strong>：水温超过设定值时触发提醒，设备继续运行。<span style="color:var(--text-muted)">（默认 30°C）</span><br>
+            <strong>低温告警</strong>：水温低于设定值时触发提醒，并自动停止核心供电，防止过度降温。<span style="color:var(--text-muted)">（默认 10°C）</span>
+          </div>
+        </div>
+        <div class="alarm-row">
+          <div class="alarm-sensor highlight-blue">T2 核心端</div>
+          <div class="alarm-detail">
+            <strong>告警温度</strong>：当核心温度达到设定值时，立即切断核心与水泵供电，并提示水泵故障。<span style="color:var(--text-muted)">（默认 0°C）</span>
+          </div>
+        </div>
+        <div class="alarm-row">
+          <div class="alarm-sensor highlight-orange">T3 散热端</div>
+          <div class="alarm-detail">
+            <strong>告警温度</strong>：散热端温度过高时，自动切断核心供电并提示风扇故障。<span style="color:var(--text-muted)">（默认 60°C）</span><br>
+            <strong>恢复温度</strong>：温度降至该值后，设备自动恢复正常运行。<span style="color:var(--text-muted)">（默认 50°C）</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="alarm-panel">
+      <div class="alarm-panel-header">
+        <span style="color:var(--accent-orange)">🔥</span> 制热模式告警阈值
+      </div>
+      <div class="alarm-rows">
+        <div class="alarm-row">
+          <div class="alarm-sensor highlight-cyan">T1 监测端</div>
+          <div class="alarm-detail">
+            <strong>超温告警</strong>：水温过高时触发提醒，并自动切断核心供电，防止过热。<span style="color:var(--text-muted)">（默认 30°C）</span><br>
+            <strong>低温告警</strong>：水温过低时触发提醒，设备继续加热。<span style="color:var(--text-muted)">（默认 10°C）</span>
+          </div>
+        </div>
+        <div class="alarm-row">
+          <div class="alarm-sensor highlight-blue">T2 核心端</div>
+          <div class="alarm-detail">
+            <strong>告警温度</strong>：核心温度过高时，立即切断核心供电并提示水泵故障。<span style="color:var(--text-muted)">（默认 60°C）</span>
+          </div>
+        </div>
+        <div class="alarm-row">
+          <div class="alarm-sensor highlight-orange">T3 散热端</div>
+          <div class="alarm-detail">
+            <strong>告警温度</strong>：散热端温度异常时，切断核心供电并提示风扇故障。<span style="color:var(--text-muted)">（默认 0°C）</span><br>
+            <strong>恢复温度</strong>：温度回升至该值后，设备自动恢复运行。<span style="color:var(--text-muted)">（默认 10°C）</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="border-color: rgba(255, 107, 107, 0.2); background: rgba(255, 107, 107, 0.04);">
+      <div class="card-desc" style="font-size:0.82rem;">
+        <span class="highlight-red" style="font-weight:600;">⚠ 安全提示：</span>
+        告警机制是设备的安全防线。请根据实际使用环境合理设置阈值，不建议随意关闭告警功能。触发告警后请先排查故障原因，再恢复设备运行。
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ 关于系统 ═══════════════ -->
+  <div class="section" id="about">
+    <div class="section-header">
+      <div class="section-icon icon-bg-green">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+      </div>
+      <div>
+        <p class="section-num">Part 05</p>
+        <h2>关于系统</h2>
+      </div>
+    </div>
+
+    <div class="cards-grid three-col">
+      <div class="card" style="text-align:center;">
+        <div class="card-label" style="justify-content:center;"><span class="dot dot-green"></span>硬件</div>
+        <div class="card-title">硬件版本</div>
+        <div class="card-desc" style="text-align:center;">
+          查看当前设备的硬件版本信息，便于售后维护与配件匹配。
+        </div>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div class="card-label" style="justify-content:center;"><span class="dot dot-blue"></span>软件</div>
+        <div class="card-title">软件版本</div>
+        <div class="card-desc" style="text-align:center;">
+          查看当前系统的软件版本号，了解功能更新情况。
+        </div>
+      </div>
+      <div class="card" style="text-align:center; border-color: rgba(255,107,107,0.15);">
+        <div class="card-label" style="justify-content:center;"><span class="dot dot-warm"></span>重置</div>
+        <div class="card-title">恢复出厂设置</div>
+        <div class="card-desc" style="text-align:center;">
+          将所有设置恢复为出厂默认值。<br>
+          <span class="highlight-red" style="font-size:0.8rem;">此操作不可撤销，请谨慎操作。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ 联系方式 ═══════════════ -->
+  <div class="contact-section">
+    <div class="contact-card">
+      <div class="contact-title">售后咨询</div>
+      <div class="contact-subtitle">如遇使用问题，欢迎随时联系我们</div>
+      <div class="contact-methods">
+        <div class="contact-item">
+          <div class="contact-icon-wrap contact-icon-qq">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" stroke="#00d4ff" stroke-width="1.5" fill="none"/>
+              <path d="M8.5 10.5C8.5 9.12 9.62 8 11 8h2c1.38 0 2.5 1.12 2.5 2.5v3c0 1.38-1.12 2.5-2.5 2.5h-2C9.62 16 8.5 14.88 8.5 13.5v-3z" stroke="#00d4ff" stroke-width="1.2" fill="none"/>
+              <circle cx="10.5" cy="12" r="0.8" fill="#00d4ff"/>
+              <circle cx="13.5" cy="12" r="0.8" fill="#00d4ff"/>
+            </svg>
+          </div>
+          <span class="contact-label">QQ</span>
+          <span class="contact-value contact-value-qq">1532102772</span>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon-wrap contact-icon-wx">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M9.5 4C5.36 4 2 6.69 2 10c0 1.89 1.08 3.56 2.78 4.66L4 17l2.5-1.18C7.61 16.27 8.78 16.5 10 16.5c.34 0 .68-.02 1-.06" stroke="#2ed573" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+              <path d="M14.5 8C11.46 8 9 10.24 9 13s2.46 5 5.5 5c.77 0 1.5-.14 2.16-.39L20 18.5l-.59-1.76C20.59 15.78 21.5 14.47 21.5 13c0-2.76-2.46-5-5.5-5z" stroke="#2ed573" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+              <circle cx="12.5" cy="12.5" r="0.6" fill="#2ed573"/>
+              <circle cx="16" cy="12.5" r="0.6" fill="#2ed573"/>
+            </svg>
+          </div>
+          <span class="contact-label">微信</span>
+          <span class="contact-value contact-value-wx">15855900501</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <p class="footer-brand">恐龙三维智能恒温机 · 操控指南</p>
+    <div class="footer-divider"></div>
+    <p>请妥善保存本指南，以便随时查阅</p>
+  </div>
+
+</div>
+
+</body>
+</html>
